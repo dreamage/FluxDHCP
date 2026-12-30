@@ -639,6 +639,8 @@
     "srNakNotInPool": "NAK: IP {ip} 不在任何已启用的地址池中",
     "srNakReservedMismatch": "NAK: 保留地址为 {reserved}，但客户端请求了 {requested}",
     "srNakIpLeased": "NAK: IP {ip} 已分配给 {mac}",
+    "srNakIpReserved": "NAK: IP {ip} 已被保留给其他设备",
+    "srNakLeaseConflict": "NAK: IP {ip} 仍被其他设备占用",
     "srNakPoolDisabled": "NAK: 保留地址 {ip} 所在地址池已禁用",
     "srNakUseOwnIp": "NAK: 您已有IP {own_ip}，请续期自己的IP，而非请求 {requested_ip}",
     "srNakMustDiscover": "NAK: 无现有租约，请先发送 DISCOVER",

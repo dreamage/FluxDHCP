@@ -639,6 +639,8 @@
     "srNakNotInPool": "NAK: IP {ip} is not in any enabled pool",
     "srNakReservedMismatch": "NAK: Reserved IP is {reserved}, but client requested {requested}",
     "srNakIpLeased": "NAK: IP {ip} already leased to {mac}",
+    "srNakIpReserved": "NAK: IP {ip} is reserved for another device",
+    "srNakLeaseConflict": "NAK: IP {ip} is still held by another device",
     "srNakPoolDisabled": "NAK: Pool for reserved IP {ip} is disabled",
     "srNakUseOwnIp": "NAK: You have lease for {own_ip}, requested {requested_ip}",
     "srNakMustDiscover": "NAK: No existing lease. Send DISCOVER first",

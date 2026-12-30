@@ -9,7 +9,8 @@ export function translateServerResponse(
   if (!response) return '';
 
   const parts = response.split('\n---OPTIONS---\n');
-  const mainPart = parts[0] || '';
+  // 兼容历史日志：旧版 sendNak 会把前缀写成 SR|NAK|SR|NAK|...
+  const mainPart = (parts[0] || '').replace(/^(?:SR\|NAK\|)+/, 'SR|NAK|');
 
   // New structured format: SR|TYPE|param1|param2
   if (mainPart.startsWith('SR|')) {
@@ -26,6 +27,8 @@ export function translateServerResponse(
           case 'NOT_IN_POOL':     return t('srNakNotInPool', { ip: p1 });
           case 'RESERVED_MISMATCH': return t('srNakReservedMismatch', { reserved: p1, requested: p2 });
           case 'IP_LEASED':       return t('srNakIpLeased', { ip: p1, mac: p2 });
+          case 'IP_RESERVED':     return t('srNakIpReserved', { ip: p1 });
+          case 'LEASE_CONFLICT':  return t('srNakLeaseConflict', { ip: p1 });
           case 'POOL_DISABLED':   return t('srNakPoolDisabled', { ip: p1 });
           case 'USE_OWN_IP':     return t('srNakUseOwnIp', { own_ip: p1, requested_ip: p2 });
           case 'MUST_DISCOVER':  return t('srNakMustDiscover');

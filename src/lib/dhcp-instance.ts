@@ -443,7 +443,7 @@ class DhcpInstance extends EventEmitter {
       if (existingLease) {
         // 有旧租约 → 只允许续期旧 IP
         if (targetIP === existingLease.ip_address) {
-          const pool = this.poolManager.findPoolForIP(targetIP);
+          const pool = this.poolManager.findPoolForIPOrReservation(targetIP);
           if (pool) {
             this.sendAck(packet, targetIP, pool);
             return;
@@ -459,8 +459,8 @@ class DhcpInstance extends EventEmitter {
     }
 
     // 遵循客户端请求IP（默认行为）或有保留地址
-    // 检查 IP 是否在已启用的地址池范围内
-    const pool = this.poolManager.findPoolForIP(targetIP);
+    // 检查 IP 是否在已启用的地址池范围内（或属于该池的保留地址，可位于池范围外）
+    const pool = this.poolManager.findPoolForIPOrReservation(targetIP);
     if (!pool) {
       this.sendNak(packet, `SR|NAK|NOT_IN_POOL|${targetIP}`);
       return;
@@ -534,7 +534,7 @@ class DhcpInstance extends EventEmitter {
       return; // INFORM 必须有 ciaddr
     }
 
-    const pool = this.poolManager.findPoolForIP(clientIP);
+    const pool = this.poolManager.findPoolForIPOrReservation(clientIP);
     if (!pool) {
       return; // IP 不在任何已启用地址池中，不回复
     }
@@ -666,6 +666,9 @@ class DhcpInstance extends EventEmitter {
    */
   private sendNak(packet: DhcpPacket, reason: string): void {
     const mac = packet.chaddr;
+    // 调用方传入的 reason 已是完整结构化摘要（SR|NAK|...），这里直接使用；
+    // 若再拼一次 "SR|NAK|" 会写成 SR|NAK|SR|NAK|...，前端只能解析出 "NAK: SR"
+    const responseTag = reason.startsWith('SR|') ? reason : `SR|NAK|${reason}`;
 
     const buildOpts: DhcpPacketBuildOptions = {
       op: OP_BOOTREPLY,
@@ -684,10 +687,10 @@ class DhcpInstance extends EventEmitter {
 
     this.packetLogger.logServerResponse(
       DhcpMessageType.NAK, mac, '0.0.0.0', packet.xid,
-      undefined, `SR|NAK|${reason}`,
+      undefined, responseTag,
       undefined, undefined, this.serverIP, packet.giaddr,
     );
-    console.log(`[DHCP] NAK: ${mac} - ${reason}`);
+    console.log(`[DHCP] NAK: ${mac} - ${responseTag}`);
   }
 
   /**

@@ -65,6 +65,21 @@ export class PoolManager {
   }
 
   /**
+   * 查找 IP 对应的已启用地址池，并把"落在范围外的保留地址"也算进去。
+   * 保留地址允许配在地址池 start_ip~end_ip 之外（但位于地址池子网内），
+   * 因此 DHCPREQUEST 续租 / INFORM 等按 IP 反查地址池的路径不能只用范围匹配，
+   * 否则会误判为 NOT_IN_POOL 而回 NAK，客户端会一直拒绝 OFFER。
+   */
+  findPoolForIPOrReservation(ip: string): Pool | undefined {
+    const pool = this.findPoolForIP(ip);
+    if (pool) return pool;
+    const reservation = this.findReservationByIP(ip);
+    if (!reservation) return undefined;
+    const reservedPool = this.getPoolById(reservation.pool_id);
+    return reservedPool && reservedPool.enabled ? reservedPool : undefined;
+  }
+
+  /**
    * 查找 IP 所属的任意地址池（含禁用的）
    */
   findPoolForIPAny(ip: string): Pool | undefined {
