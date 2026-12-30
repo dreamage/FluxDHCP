@@ -251,36 +251,41 @@ export class PoolManager {
   }
 
   /**
-   * 获取地址池中已占用的 IP 集合
+   * 获取地址池范围内已占用的 IP 集合
+   * 仅统计 start_ip~end_ip 内的地址：保留地址允许配置在池范围外（同子网内），
+   * 其租约/保留记录虽挂在 pool_id 下，但不应计入该池的 used 统计。
    */
   private getOccupiedIPsInPool(poolId: number): Set<string> {
     const ips = new Set<string>();
+    const pool = this.getPoolById(poolId);
+    if (!pool) return ips;
+
+    const poolStart = this.ipToNum(pool.start_ip);
+    const poolEnd = this.ipToNum(pool.end_ip);
+    const inRange = (ip: string) => {
+      const n = this.ipToNum(ip);
+      return n >= poolStart && n <= poolEnd;
+    };
 
     // 活跃租约
     const leases = this.db.prepare(
       "SELECT ip_address FROM leases WHERE pool_id = ? AND state IN ('OFFERED', 'BOUND')"
     ).all(poolId) as Array<{ ip_address: string }>;
-    leases.forEach(l => ips.add(l.ip_address));
+    leases.forEach(l => { if (inRange(l.ip_address)) ips.add(l.ip_address); });
 
     // 保留地址
     const reservations = this.db.prepare(
       'SELECT ip_address FROM reservations WHERE pool_id = ? AND enabled = 1'
     ).all(poolId) as Array<{ ip_address: string }>;
-    reservations.forEach(r => ips.add(r.ip_address));
+    reservations.forEach(r => { if (inRange(r.ip_address)) ips.add(r.ip_address); });
 
     // DECLINE 黑名单 — 只过滤在该地址池 IP 范围内的记录 (#13)
-    const pool = this.getPoolById(poolId);
-    if (pool) {
-      const poolStart = this.ipToNum(pool.start_ip);
-      const poolEnd = this.ipToNum(pool.end_ip);
-      const declined = this.db.prepare(
-        "SELECT ip_address FROM declined_ips WHERE expires_at > datetime('now')"
-      ).all() as Array<{ ip_address: string }>;
-      for (const d of declined) {
-        const dNum = this.ipToNum(d.ip_address);
-        if (dNum >= poolStart && dNum <= poolEnd) {
-          ips.add(d.ip_address);
-        }
+    const declined = this.db.prepare(
+      "SELECT ip_address FROM declined_ips WHERE expires_at > datetime('now')"
+    ).all() as Array<{ ip_address: string }>;
+    for (const d of declined) {
+      if (inRange(d.ip_address)) {
+        ips.add(d.ip_address);
       }
     }
 
