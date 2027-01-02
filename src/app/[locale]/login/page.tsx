@@ -83,6 +83,8 @@ export default function LoginPage() {
     }}>
       <Card style={{ width: '100%', maxWidth: 380 }} styles={{ body: { padding: 28 } }}>
         <div style={{ textAlign: 'center', marginBottom: 20 }}>
+          <img src="/icon.svg" alt="" width={56} height={56}
+            style={{ display: 'block', margin: '0 auto 12px', borderRadius: 14 }} />
           <Title level={4} style={{ marginBottom: 4 }}>FluxDHCP</Title>
           <Text type="secondary" style={{ fontSize: 13 }}>
             {mode === 'setup' ? t('setupSubtitle') : t('loginSubtitle')}

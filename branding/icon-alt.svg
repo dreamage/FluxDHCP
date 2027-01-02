@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="FluxDHCP">
+  <title>FluxDHCP</title>
+  <defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F6FBFF"/></linearGradient>
+  <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="280" y1="280" x2="770" y2="770"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#1558D6"/></linearGradient></defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#tile)"/>
+  <rect x="8" y="8" width="1008" height="1008" rx="220" fill="none" stroke="#DCE9F5" stroke-width="14"/>
+  <path d="M 300 310 V 714" stroke="#0EA5E9" stroke-width="100" stroke-linecap="round" fill="none"/>
+  <path d="M 300 310 H 560" stroke="#0EA5E9" stroke-width="100" stroke-linecap="round" fill="none"/>
+  <path d="M 300 512 H 482" stroke="#0EA5E9" stroke-width="100" stroke-linecap="round" fill="none"/><circle cx="702" cy="310" r="58" fill="#0EA5E9"/>
+</svg>

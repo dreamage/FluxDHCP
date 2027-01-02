@@ -272,8 +272,14 @@ export default function AppLayout({ children }: AppLayoutProps) {
         borderBottom: '1px solid var(--color-sidebar-border)',
         position: 'relative',
       }}>
-        <span style={{ fontSize: collapsed ? 20 : 17, fontWeight: 700, color: 'var(--color-primary)', letterSpacing: '-0.02em', fontFamily: "var(--font-dm-sans), sans-serif" }}>
-          {collapsed ? 'F' : 'FluxDHCP'}
+        <span style={{ display: 'flex', alignItems: 'center', gap: collapsed ? 0 : 8, minWidth: 0 }}>
+          <img src="/icon.svg" alt="FluxDHCP" width={collapsed ? 32 : 28} height={collapsed ? 32 : 28}
+            style={{ display: 'block', flexShrink: 0, borderRadius: collapsed ? 8 : 7 }} />
+          {!collapsed && (
+            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-primary)', letterSpacing: '-0.02em', fontFamily: "var(--font-dm-sans), sans-serif", whiteSpace: 'nowrap' }}>
+              FluxDHCP
+            </span>
+          )}
         </span>
         {!isMobile && (
           <div onClick={() => setCollapsed(!collapsed)}

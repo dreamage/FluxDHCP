@@ -19,6 +19,14 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'FluxDHCP',
   description: 'DHCP Server Management',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon-32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export default function RootLayout({
@@ -60,6 +68,7 @@ export default function RootLayout({
       </head>
       <body style={{ margin: 0, background: 'var(--color-bg)' }}>
         <div id="splash">
+          <img src="/icon.svg" alt="" width={64} height={64} style={{ borderRadius: 16, boxShadow: '0 8px 24px rgba(14, 165, 233, 0.18)' }} />
           <div className="logo">FluxDHCP</div>
           <div className="bar" />
         </div>

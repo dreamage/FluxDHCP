@@ -37,6 +37,9 @@ RUN apt-get update && \
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 
+# --- 复制静态资源（图标 / 品牌资源）---
+COPY --from=builder /app/public ./public
+
 # --- 复制自定义 DHCP 服务器编译产物 ---
 COPY --from=builder /app/dist ./dist
 
